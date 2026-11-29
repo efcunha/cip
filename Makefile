@@ -162,7 +162,7 @@ cron:  ## Roda cron mensal completo (drift + re-ingest se necessario)
 # Homologacao Local (Round 20)
 # ─────────────────────────────────────────────────────────────────────────
 
-homolog:  ## Setup completo do ambiente de homologacao local (podman)
+homolog:  ## Setup completo do ambiente de homologacao local (docker)
 	@echo "Iniciando setup de homologacao..."
 	python scripts/setup_homolog.py
 

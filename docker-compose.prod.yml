@@ -20,13 +20,13 @@
 #
 # Uso (servidor limpo):
 #   cp .env.prod.example .env.prod        # preencher LLM_* e EMBED_*
-#   podman compose -f docker-compose.prod.yml up -d --build
-#   podman compose -f docker-compose.prod.yml ps
-#   podman compose -f docker-compose.prod.yml exec cip-api \
+#   docker compose -f docker-compose.prod.yml up -d --build
+#   docker compose -f docker-compose.prod.yml ps
+#   docker compose -f docker-compose.prod.yml exec cip-api \
 #     curl -fsS http://localhost:8000/health/ready
 #
 # Teardown (remove POSTGRES + VOLUME + REDE deste projeto tylko):
-#   podman compose -f docker-compose.prod.yml down -v
+#   docker compose -f docker-compose.prod.yml down -v
 # ─────────────────────────────────────────────────────────────────────────
 
 services:

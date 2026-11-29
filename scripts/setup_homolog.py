@@ -2,8 +2,8 @@
 """Orquestra o setup do ambiente de homologação local.
 
 Sequence:
-1. Verifica pré-requisitos (podman, Python 3.11+, etc)
-2. Sobe Postgres+pgvector via podman-compose
+1. Verifica pré-requisitos (docker, Python 3.11+, etc)
+2. Sobe Postgres+pgvector via docker compose
 3. Aguarda DB ficar ready
 4. Aplica schema
 5. Ingeri knowledge base (MVP)
@@ -104,16 +104,16 @@ def step_check_prerequisites() -> bool:
     """Verifica pré-requisitos do sistema."""
     print("\n=== Step 1/7: Check prerequisites ===\n")
     ok = True
-    ok &= check_prerequisite("podman", ["podman", "--version"])
+    ok &= check_prerequisite("docker", ["docker", "--version"])
     ok &= check_prerequisite("python3", ["python", "--version"])
     ok &= check_prerequisite("curl", ["curl", "--version"])
     return ok
 
 
 def step_start_database() -> bool:
-    """Sobe Postgres+pgvector via podman-compose."""
+    """Sobe Postgres+pgvector via docker compose."""
     print("\n=== Step 2/7: Start Postgres+pgvector ===\n")
-    result = run(["podman", "compose", "up", "-d", "db"], timeout=60)
+    result = run(["docker", "compose", "up", "-d", "db"], timeout=60)
     if result.returncode != 0:
         return False
     print("  [OK] DB container started")
@@ -138,16 +138,16 @@ def step_apply_schema() -> bool:
     if not schema_file.exists():
         print(f"  [FAIL] Schema not found: {schema_file}")
         return False
-    # Usa psql via podman exec (se disponível) ou direto
+    # Usa psql direto ou via docker exec (se disponível)
     try:
         result = subprocess.run(
             ["psql", db_url, "-f", str(schema_file)],
             capture_output=True, text=True, timeout=30,
         )
     except FileNotFoundError:
-        # Fallback: podman exec
+        # Fallback: docker exec
         result = subprocess.run(
-            ["podman", "exec", "-i", "cip-db", "psql", "-U", "cip", "-d", "cip", "-f", "/docker-entrypoint-initdb.d/01-schema.sql"],
+            ["docker", "exec", "-i", "cip-db", "psql", "-U", "cip", "-d", "cip", "-f", "/docker-entrypoint-initdb.d/01-schema.sql"],
             capture_output=True, text=True, timeout=30,
         )
     if result.returncode != 0:
@@ -164,7 +164,7 @@ def step_ingest() -> bool:
     try:
         import subprocess as sp
         result = sp.run(
-            ["podman", "exec", "cip-db", "psql", "-U", "cip", "-d", "cip", "-c", "SELECT count(*) FROM data_cloud_docs"],
+            ["docker", "exec", "cip-db", "psql", "-U", "cip", "-d", "cip", "-c", "SELECT count(*) FROM data_cloud_docs"],
             capture_output=True, text=True, timeout=5,
         )
         if "200" in result.stdout or "100" in result.stdout or "300" in result.stdout:
@@ -212,7 +212,7 @@ def main() -> int:
     import os
 
     parser = argparse.ArgumentParser(
-        description="Setup completo do ambiente de homologação local (podman)"
+        description="Setup completo do ambiente de homologação local (docker)"
     )
     parser.add_argument(
         "--api-url", default="http://localhost:8000",
@@ -240,7 +240,7 @@ def main() -> int:
 
     # Steps
     if not step_check_prerequisites():
-        print("\n[FAIL] Pré-requisitos faltando. Instale podman e tente novamente.")
+        print("\n[FAIL] Pré-requisitos faltando. Instale docker e tente novamente.")
         return 2
 
     if not args.skip_build:
@@ -273,7 +273,7 @@ def main() -> int:
     print(f"    1. Acesse a API: {args.api_url}/docs")
     print(f"    2. Web UI: make web  (abre em :8080)")
     print(f"    3. Demo: make demo  (6 queries showcase)")
-    print(f"    4. Logs: podman logs -f cip-api")
+    print(f"    4. Logs: docker logs -f cip-api")
     print()
     print("  Para produção (Railway + Bedrock), veja docs/18-production-runbook.md")
     return 0
