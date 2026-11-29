@@ -138,10 +138,10 @@ class TestSetupHomologScript:
         ]:
             assert f"def {fn}" in content, f"Função {fn} não encontrada"
 
-    def test_script_prerequisites_check_podman(self) -> None:
+    def test_script_prerequisites_check_docker(self) -> None:
         content = (ROOT / "scripts" / "setup_homolog.py").read_text(encoding="utf-8")
-        # Verifica que checa podman
-        assert "podman" in content
+        # Verifica que checa o runtime de containers (docker/Kiri)
+        assert "docker" in content
         assert "psql" in content or "DB" in content
 
 
@@ -284,16 +284,16 @@ class TestWaitForDB:
 
 
 # ─────────────────────────────────────────────────────────────────────────
-# Integration: Podman compatibility
+# Integration: container runtime compatibility
 # ─────────────────────────────────────────────────────────────────────────
 
 
-class TestPodmanCompatibility:
-    """Valida que docker-compose.yml funciona com podman."""
+class TestContainerRuntimeCompatibility:
+    """Valida que docker-compose.yml funciona com o runtime local (docker/Kiri)."""
 
-    def test_compose_file_uses_podman_compatible_format(self) -> None:
+    def test_compose_file_uses_compose_spec_format(self) -> None:
         compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
-        # docker-compose v3 é compatível com podman-compose
+        # Compose Spec (o que o `docker compose` do Kiri consome)
         assert "version:" in compose or "services:" in compose
         # Round 22: o Postgres é EXTERNO (`cloudpilot_postgres`, pgvector:pg16),
         # não sobe no compose. A referência deve apontar para o hostname externo
@@ -311,12 +311,11 @@ class TestPodmanCompatibility:
         # Port 5432 (Postgres externo)
         assert "5432" in compose
 
-    def test_podman_compose_alternative_works(self) -> None:
-        """Documenta alternativa com podman-compose."""
-        # docker-compose.yml é compatível com podman-compose
-        # porque podman implementa Compose Spec
-        # (já testado em Round 1 — podman compose up -d db funciona)
-        pass  # integration test seria: podman compose -f docker-compose.yml config
+    def test_docker_compose_alternative_works(self) -> None:
+        """Documenta a alternativa com `docker compose`."""
+        # docker-compose.yml segue o Compose Spec, consumido pelo `docker compose`
+        # do runtime Kiri.
+        pass  # integration test seria: docker compose -f docker-compose.yml config
 
 
 # ─────────────────────────────────────────────────────────────────────────
@@ -347,10 +346,10 @@ class TestSmokeTestOutput:
 
     def test_setup_homolog_validates_prerequisites(self) -> None:
         """Setup verifica pré-requisitos antes de prosseguir."""
-        # Sem podman, setup deve falhar
+        # Sem o runtime de containers, setup deve falhar
         # (Não podemos testar isso diretamente, mas verificamos a estrutura)
         content = (ROOT / "scripts" / "setup_homolog.py").read_text(encoding="utf-8")
-        # Deve checar podman primeiro
-        assert 'check_prerequisite("podman"' in content
+        # Deve checar docker primeiro
+        assert 'check_prerequisite("docker"' in content
         # step_check_prerequisites é o primeiro step
         assert "step_check_prerequisites" in content

@@ -4,24 +4,25 @@
 #
 # BANCO: reutiliza o Postgres externo `cloudpilot_postgres` (pgvector:pg16).
 # Este compose NÃO sobe um postgres próprio. Pré-requisitos (uma vez):
-#   podman start cloudpilot_postgres
-#   podman network connect cip_default cloudpilot_postgres
+#   docker start cloudpilot_postgres
+#   docker network connect cip_default cloudpilot_postgres
 # O segundo comando coloca o postgres na rede DNS do compose (`cip_default`,
 # declarada no bloco `networks:` no final deste arquivo), permitindo que o
-# cip-api o resolva pelo nome `cloudpilot_postgres` via DNS interno do Podman.
-# (a rede default `podman` tem dns_enabled=false, por isso não serve aqui.)
+# cip-api o resolva pelo nome `cloudpilot_postgres` via DNS interno do Docker.
+# (a rede default `bridge` não tem resolução de nomes de container, por isso
+# não serve aqui.)
 #
-# Observação sobre o nome da rede: `podman compose` cria a rede default com
+# Observação sobre o nome da rede: `docker compose` cria a rede default com
 # o nome `<dir>_default`. Para o diretório `cip`, isso vira `cip_default`.
-# Confirmar com `podman network ls` (deve listar `cip_default` com driver
+# Confirmar com `docker network ls` (deve listar `cip_default` com driver
 # bridge e DNS habilitado).
 #
 # Subir tudo:
-#   podman compose up -d
+#   docker compose up -d
 #   curl http://localhost:8001/health/ready
 #
 # Logs:
-#   podman compose logs -f cip-api
+#   docker compose logs -f cip-api
 # ─────────────────────────────────────────────────────────────────────────
 
 x-api-common: &api-common
@@ -30,10 +31,10 @@ x-api-common: &api-common
   build: .
   restart: unless-stopped
   # Reutiliza o Postgres externo `cloudpilot_postgres` (pgvector:pg16). O
-  # cip-api entra na MESMA rede podman do postgres (ver `networks:` abaixo) e
+  # cip-api entra na MESMA rede docker do postgres (ver `networks:` abaixo) e
   # o alcança pelo nome do container `cloudpilot_postgres` via DNS interno.
   environment: &api-env
-    # ─── Banco (Postgres externo cloudpilot_postgres, mesma rede podman) ───
+    # ─── Banco (Postgres externo cloudpilot_postgres, mesma rede docker) ───
     DATABASE_URL: postgresql://cip:cip@cloudpilot_postgres:5432/cip
     DB_HOST: cloudpilot_postgres
     DB_PORT: "5432"
@@ -103,11 +104,11 @@ services:
     env_file:
       - path: ./.env
         required: false
-    # Rede do compose — habilita DNS interno do Podman para que o
+    # Rede do compose — habilita DNS interno do Docker para que o
     # `cip-api` resolva `cloudpilot_postgres` por nome (ver bloco
     # `networks:` no final). O container externo `cloudpilot_postgres`
     # deve ser conectado manualmente a essa rede uma vez:
-    #   podman network connect cip_default cloudpilot_postgres
+    #   docker network connect cip_default cloudpilot_postgres
     networks:
       - cip_default
 
@@ -149,6 +150,6 @@ networks:
   # Rede bridge com DNS habilitado usada pelo cip-api para resolver o Postgres
   # externo `cloudpilot_postgres` por nome. Declarada como `external` porque já
   # foi criada na primeira subida do compose e o `cloudpilot_postgres` já está
-  # conectado a ela (podman network connect cip_default cloudpilot_postgres).
+  # conectado a ela (docker network connect cip_default cloudpilot_postgres).
   cip_default:
     external: true
