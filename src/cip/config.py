@@ -52,7 +52,9 @@ class Settings(BaseSettings):
     # Cap on the PT-BR -> EN query translation inside /consult (extractive mode only).
     consult_translation_timeout_s: float = 2.0
     # LLM yes/no relevance gate after retrieval (extractive mode only). The timeout is the
-    # TOTAL budget shared with the query translation; on error/timeout the gate is skipped.
+    # gate's OWN window, counted after retrieval; it never shortens the translation
+    # (consult_translation_timeout_s). Worst case ~2 s translation + retrieval + 4 s gate < 8 s.
+    # On error/timeout the gate is skipped (score-aware fallback below).
     consult_relevance_gate: bool = True
     consult_relevance_timeout_s: float = 4.0
     # When the gate verdict is unavailable (timeout/error/unparseable), refuse unless the top-1

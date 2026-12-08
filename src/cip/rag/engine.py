@@ -160,7 +160,8 @@ class RagEngine:
         """RAG completo. ``force_extractive`` pula a geração LLM (retrieval + síntese
         determinística); ``translate_timeout_s`` limita só a tradução da query nesse modo.
         ``relevance_gate`` liga a checagem SIM/NAO do LLM após o retrieval (só no modo
-        extrativo); ``relevance_budget_s`` é o orçamento total tradução + gate."""
+        extrativo); ``relevance_budget_s`` e a janela so do gate (conta apos o retrieval e nao
+        encurta a traducao, que tem o proprio ``translate_timeout_s``)."""
         if self._settings.llm_provider == "local" and not force_extractive:
             final: RagResult | None = None
             async for kind, payload in self.query_stream(
@@ -319,17 +320,13 @@ class RagEngine:
             self._settings.retrieval_min_score if min_score is None else min_score
         )
 
-        loop = asyncio.get_running_loop()
-        started = loop.time()
         budget = None if relevance_budget_s is None else float(relevance_budget_s)
         filters = self._build_filters(cloud, service, category)
         retriever = self._index.as_retriever(
             similarity_top_k=effective_top_k, filters=filters
         )
         # Embedding is English-only: translate the query for retrieval (no-op for extractive/stub).
-        # Translation and gate share one budget: translation never gets more than what is left.
-        if budget is not None and translate_timeout_s is not None:
-            translate_timeout_s = min(translate_timeout_s, budget)
+        # Translation keeps its own timeout; the gate window only starts after retrieval.
         retrieval_query = await self._maybe_translate(
             question, tenant_id, include_global, timeout_s=translate_timeout_s
         )
@@ -344,7 +341,7 @@ class RagEngine:
         unverified = False
         if nodes and relevance_gate and self._settings.llm_provider not in ("extractive", "stub"):
             verdict = await self._relevance_verdict(
-                question, nodes, budget, started, loop.time
+                question, nodes, budget
             )
             if verdict is None:
                 gate_fallback = True
@@ -428,16 +425,17 @@ class RagEngine:
         question: str,
         nodes: list[Any],
         budget_s: float | None,
-        started: float,
-        now: Any,
     ) -> bool | None:
-        """True/False from the LLM relevance gate, None when skipped or failed."""
+        """True/False from the LLM relevance gate, None when skipped or failed.
+
+        ``budget_s`` is the gate's own window, counted from this call (after retrieval).
+        Translation has its own timeout and is never shortened by the gate budget.
+        """
         from cip.rag.relevance_gate import check_relevance
 
         s = self._settings
         default_total = float(getattr(s, "consult_relevance_timeout_s", 4.0))
-        total = default_total if budget_s is None else budget_s
-        remaining = total - (now() - started)
+        remaining = default_total if budget_s is None else budget_s
         if remaining < 0.2:
             log.warning("consult_relevance_gate_fallback", reason="budget_exhausted")
             return None

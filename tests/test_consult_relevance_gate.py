@@ -215,7 +215,7 @@ async def test_english_question_makes_no_translation_call() -> None:
     assert llm.translate_calls == 0 and llm.gate_calls == 1
 
 
-async def test_translation_and_gate_share_one_budget() -> None:
+async def test_gate_budget_is_its_own_window_after_translation() -> None:
     class _SlowTranslate(_FakeLLM):
         async def achat(self, messages: Any, **kw: Any) -> Any:
             if "translation engine" in messages[0].content:
@@ -226,7 +226,7 @@ async def test_translation_and_gate_share_one_budget() -> None:
     eng = _engine([_node(1)], llm)
     loop = asyncio.get_running_loop()
     t0 = loop.time()
-    # Translation capped at 0.3 s (times out), leaving 0.5 - 0.3 s of budget for the gate.
+    # Translation capped at 0.3 s (times out); the gate still gets its full 0.6 s window.
     res = await eng.query(
         "Como funciona o versionamento do S3?",
         force_extractive=True,
@@ -237,6 +237,42 @@ async def test_translation_and_gate_share_one_budget() -> None:
     assert loop.time() - t0 < 1.0
     assert res.refusal_reason == "model_declined"
 
+
+async def test_tiny_gate_budget_never_starves_translation() -> None:
+    """Forcing ONLY the gate to fail (budget 0.001) must still translate the query."""
+    llm = _FakeLLM("SIM")
+    eng = _engine([_node(1, 0.90)], llm)
+    res = await eng.query(
+        "Como funciona o versionamento do S3?",
+        force_extractive=True,
+        relevance_gate=True,
+        translate_timeout_s=2.0,
+        relevance_budget_s=0.001,
+    )
+    assert llm.translate_calls == 1
+    assert eng._index.queries == ["how does s3 work"]  # translated query reached retrieval
+    assert llm.gate_calls == 0  # gate skipped, score-aware fallback answered
+    assert res.has_grounding
+
+
+async def test_untranslated_query_low_score_refuses_when_gate_unavailable() -> None:
+    """Known trade-off: no translation + no gate verdict + score < 0.70 -> refuse, not leak."""
+    class _NoTranslate(_FakeLLM):
+        async def achat(self, messages: Any, **kw: Any) -> Any:
+            if "translation engine" in messages[0].content:
+                raise RuntimeError("translation down")
+            return await super().achat(messages, **kw)
+
+    eng = _engine([_node(1, 0.62)], _NoTranslate("SIM"))
+    res = await eng.query(
+        "Como funciona o versionamento do S3?",
+        force_extractive=True,
+        relevance_gate=True,
+        translate_timeout_s=2.0,
+        relevance_budget_s=0.001,
+    )
+    assert res.has_grounding is False
+    assert res.refusal_reason == "relevance_unverified"
 
 async def test_exhausted_budget_skips_gate() -> None:
     llm = _FakeLLM("NAO")
