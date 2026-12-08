@@ -1,0 +1,36 @@
+# CloudPilot PostgreSQL 17 (rootless Podman Quadlet).
+# Tuning arguments target the 48 GB / 12 vCPU Contabo instance
+# (ARCHITECTURE.md section 7). No host port: reachable as postgres:5432 only.
+[Unit]
+Description=CloudPilot PostgreSQL 17 database (rootless)
+
+[Container]
+Image=docker.io/pgvector/pgvector:pg17
+ContainerName=postgres
+Network=cloudpilot.network
+EnvironmentFile=/home/deploy/.config/cloudpilot/env/postgres.env
+Volume=postgres-data.volume:/var/lib/postgresql/data
+Exec=postgres -c shared_buffers=8GB -c effective_cache_size=32GB -c work_mem=64MB -c maintenance_work_mem=1GB -c max_wal_size=4GB -c wal_compression=on -c random_page_cost=1.1 -c max_connections=200
+# The official entrypoint runs as (user-namespace) root to chown the data directory
+# and then drops to the "postgres" user via gosu; keep only the capabilities this
+# handover needs. PGDATA lives on the named volume, not on the rootfs.
+DropCapability=ALL
+AddCapability=CHOWN DAC_OVERRIDE FOWNER SETGID SETUID
+NoNewPrivileges=true
+ReadOnly=true
+Tmpfs=/tmp:rw,noexec,nosuid,size=64m
+Tmpfs=/var/run/postgresql:rw,noexec,nosuid,size=16m
+HealthCmd=pg_isready -U cloudpilot
+HealthInterval=15s
+HealthRetries=5
+HealthStartPeriod=60s
+HealthTimeout=5s
+
+[Service]
+Restart=always
+RestartSec=10
+TimeoutStartSec=600
+TimeoutStopSec=120
+
+[Install]
+WantedBy=default.target

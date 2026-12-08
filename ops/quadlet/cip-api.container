@@ -1,0 +1,37 @@
+# CIP API (rootless Podman Quadlet).
+#
+# Internal service: no host port and no public Traefik route. CloudPilot
+# reaches it at http://cip-api:8000 on cloudpilot.network (CIP_API_URL).
+#
+# Schema: the CIP project ships SQL files under its own db/ directory plus a
+# migration runner (apply_migrations.py), instead of Alembic. The runner is
+# invoked inside this image; see the CIP repository for the exact command.
+# The base schema (db/schema.sql) needs the `vector` extension, so it must be
+# created once by a superuser before the first run.
+[Unit]
+Description=CIP API (FastAPI)
+After=cloudpilot-network.service postgres.service
+
+[Container]
+Image=ghcr.io/efcunha/cip-api:5db75df
+ContainerName=cip-api
+Network=cloudpilot.network
+EnvironmentFile=/home/deploy/.config/cloudpilot/env/cip.env
+Volume=cip-model.volume:/home/cip/.cache:U
+Environment=HF_HUB_OFFLINE=1
+Environment=TRANSFORMERS_OFFLINE=1
+NoNewPrivileges=true
+Tmpfs=/tmp:rw,noexec,nosuid,size=512m
+HealthCmd=curl -fsS http://localhost:8000/health/live
+HealthInterval=30s
+HealthRetries=5
+HealthStartPeriod=120s
+HealthTimeout=10s
+
+[Service]
+Restart=always
+RestartSec=10
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target

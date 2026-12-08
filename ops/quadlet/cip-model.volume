@@ -1,0 +1,4 @@
+# Persists the CIP embedding model cache (/home/cip/.cache) across restarts.
+# Without it every cip-api restart re-downloads ~1.3 GB from HuggingFace.
+[Volume]
+VolumeName=cip-model
