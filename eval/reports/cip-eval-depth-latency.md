@@ -15,7 +15,9 @@ O critério `must_mention` de `eval/ollama_questions.json` rejeitava flexões PT
 | `post-ingest-on` | 46/48 | 46/48 (igual) |
 | `query-translation-off` | 31/48 | 32/48 (in-07 run 2) |
 
-A única divergência no `reingest-context` é in-07 (3 runs). A falha restante é in-16 run 3: a resposta não menciona o backend remoto, ou seja, é incompleta de fato e não problema de flexão.
+A única divergência no `reingest-context` é in-07 (3 runs).
+
+**Ressalva sobre in-16 (palavra-chave x substância):** o critério casa "backend" mesmo numa frase de negação. Em in-16, as 3 runs de `depth-rule8` e as runs 1 e 2 de `reingest-context` passam só por frases como "O contexto não menciona o uso de um backend remoto". Essas 5 respostas são igualmente incompletas; a run 3 de `reingest-context` é a única que o critério reprova. Logo, 47/48 e 48/48 são números **por palavra-chave**. Sem as respostas de in-16 que só negam o backend, o resultado substantivo é **45/48 nos dois conjuntos** (47 menos 2; 48 menos 3). O critério não foi alterado para rejeitar negações.
 
 ## 2. Análise de profundidade (in-RAG, 48 respostas)
 
@@ -27,7 +29,8 @@ Antes = `deepinfra-gemma3-reingest-context-generation-raw.json`. Depois = `deepi
 | Frases, mediana | 3 | 5 |
 | Respostas de 1 frase | 9/48 (in-02, in-07, in-13) | 3/48 (in-02) |
 | in-07, caracteres / frases | 162 / 1 | 585 / 3 |
-| On-topic (critério corrigido) | 47/48 | 48/48 |
+| On-topic por palavra-chave (critério corrigido) | 47/48 | 48/48 |
+| On-topic substantivo (sem in-16 que só nega o backend) | 45/48 | 45/48 |
 
 Resposta de 1 frase restante: in-02 lista 3 dos 6 pilares porque o contexto top-5 só traz esses.
 
@@ -43,7 +46,7 @@ Resposta de 1 frase restante: in-02 lista 3 dos 6 pilares porque o contexto top-
 
 Medição na máquina local, com o prompt do HEAD (regra 8 nova). 16 perguntas in-RAG, 3 passadas por braço por batch, ordem intercalada e invertida no batch 2, warm-up descartado. n=48 por célula.
 
-| batch | k | n | TTFT med (s) | TTFT p95 (s) | total med (s) | total p95 (s) | tokens in | tokens out | tok/s (med) | in-10 | on-topic |
+| batch | k | n | TTFT med (s) | TTFT p95 (s) | total med (s) | total p95 (s) | tokens in (média) | tokens out (média) | tok/s (med) | in-10 | on-topic |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | 4 | 48 | 0,68 | 1,15 | 5,22 | 9,07 | 1204 | 150 | 35,8 | 3/3 | 48/48 |
 | 1 | 5 | 48 | 0,71 | 1,03 | 5,24 | 11,41 | 1389 | 150 | 34,0 | 2/3 | 47/48 |
@@ -52,11 +55,16 @@ Medição na máquina local, com o prompt do HEAD (regra 8 nova). 16 perguntas i
 | total | 4 | 96 | 0,65 | 0,98 | 4,09 | 8,82 | 1204 | 149 | 44,2 | 6/6 | 96/96 |
 | total | 5 | 96 | 0,68 | 1,13 | 4,76 | 9,45 | 1389 | 157 | 39,1 | 5/6 | 95/96 |
 
-**Conclusão: variação da API, não efeito real do k=5.**
+Percentil: `oc.pct` de `eval/ollama_compare.py`, índice `round(p/100*(n-1))` sobre a lista ordenada. Reproduzível com `python eval/latency_ab_aggregate.py` (script versionado nesta branch). O p95 total do k=5 agregado (n=96) vale 9,45 s por este método, 9,94 s por interpolação linear e 11,41 s por ranking de teto. Com n=96 o p95 é instável; use a mediana.
+
+**Conclusão: TTFT não afetado; tempo total inconclusivo com este n.**
 - k=5 envia +185 tokens de prompt (+15%). O TTFT sobe 0,03 s (0,65 para 0,68), dentro do ruído.
-- A variação entre batches (total mediano do braço k=4: 5,22 para 3,48 s, -33%; provedor em ~35 contra 44-50 tok/s) é maior que qualquer diferença entre braços. No batch 1 os totais medianos são iguais (5,22 x 5,24).
+- Tempo total, mediana agregada: 4,09 s (k=4) contra 4,76 s (k=5), +0,67 s (+16%). Batch 2: 3,48 contra 4,04 s (+16%), p95 +26% (7,05 para 8,93 s). Batch 1: medianas iguais (5,22 contra 5,24 s). O efeito no total fica entre 0 e cerca de +0,7 s; não é resolvido com n=48 por célula, sem teste de significância nem comparação pareada.
+- No batch 2, o k=5 também gerou saída mais longa (164 contra 149 tokens médios), o que soma ao custo do prompt.
+- A variação entre batches (total mediano do braço k=4: 5,22 para 3,48 s, -33%; provedor em ~35 contra 44-50 tok/s) é maior que a diferença entre braços.
 - As medições únicas anteriores (4,89 s / p95 10,03 s com prompt antigo; 6,48 s / p95 14,84 s com regra 8 nova) caíram em horário de provedor lento.
 - O custo de tokens da regra 8 (respostas ~60% mais longas) não é distinguível de variação com este n.
+- O `ttft_s` local não inclui a tradução de consulta (campo `translation_s` separado, cerca de 1 s); não é comparável ao TTFT ponta a ponta medido na VPS (seção 4).
 
 ### in-10, in-13, in-15 (10 runs por braço)
 
@@ -87,7 +95,7 @@ Somando o A/B, in-10 fica em 15/16 nos dois braços. Com o prompt antigo eram 17
 | `/ask/stream` DynamoDB on-demand x provisionado | TTFT 2,8 s, total 6,2 s, cita [1] e [2], cobre os dois modos |
 | `/ask/stream` IAM Identity Center | TTFT 2073 ms, 439 chunks, 2309 caracteres, `fallback: null` |
 
-Esses tempos são amostras isoladas (1 chamada cada), com o cip-api recém-reiniciado. Não formam distribuição comparável à do A/B local.
+Esses tempos são amostras isoladas (1 chamada cada), com o cip-api recém-reiniciado. **Não existe distribuição de tempo na VPS** (sem mediana nem p95). O TTFT de 2,07 a 2,8 s é ponta a ponta (tradução de consulta, retrieval e rede) e não é comparável ao `ttft_s` local de ~0,7 s, que exclui a tradução.
 
 ## 5. Mudanças aplicadas e validação
 
@@ -120,7 +128,7 @@ O número de respostas não recusadas subiu de 54 para 64 porque 2 perguntas amb
 ### Testes
 - `ruff`: limpo nos arquivos tocados.
 - `pytest -k "grounded or ollama or prompt or answer_quality or eval or rag"`: 103 passed, 1 skipped, 1 failed (`tests/test_specialists.py::...test_no_specialists_runs_just_rag`, sem Postgres vivo em `localhost:5432`, falha de baseline).
-- `make eval-strict` e `make homolog-real` não rodaram, pois exigem Postgres vivo no ambiente local. O substituto é o eval DeepInfra acima.
+- `make eval-strict` e `make homolog-real` não rodaram, pois exigem Postgres vivo no ambiente local. O substituto é o eval DeepInfra acima. **O gate de prompt do `AGENTS.md` (eval-strict, homolog-real e atualização da Prompt Library no AFFiNE) não foi cumprido.** Os guardrails com k=4 + regra 8 também não foram reavaliados.
 
 ## 6. Status do AFFiNE
 
@@ -137,7 +145,7 @@ Nenhum documento foi editado. Pendentes de atualização, conforme a seção 5.4
 
 ## 7. Pontos em aberto (decisão do usuário)
 
-1. **Merge do novo PR** desta branch (`feat/cip-eval-depth-latency`). A branch não foi enviada ao remoto e o PR não foi aberto.
+1. **Merge do novo PR** desta branch (`feat/cip-eval-depth-latency`). A branch não foi enviada ao remoto e o PR não foi aberto. Para a decisão: o gate de prompt do `AGENTS.md` não foi cumprido (seção 5).
 2. **Rotação da chave DeepInfra.** A chave foi compartilhada em texto na conversa.
 3. **Respostas rasas.** Se a correção da regra 8 for parcial, decidir se vale mais trabalho de prompt. Resíduo medido: 3/48 respostas de 1 frase (in-02) e in-07 sem explicação do modo provisionado por falta de conteúdo na base.
 4. **Reingestão de `capacity-mode.html`** (e das duas páginas opcionais) para cobrir o modo provisionado, com backup.
