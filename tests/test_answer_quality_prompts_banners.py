@@ -78,3 +78,12 @@ def test_clean_html_drops_banner_keeps_content() -> None:
     assert "Important" not in text
     assert "Note: run this first." in text
     assert "conteudo real" in text
+
+
+def test_grounded_prompt_asks_for_complete_answer_not_brevity() -> None:
+    assert "Seja curto" not in GROUNDED_SYSTEM_PROMPT
+    assert "Responda a pergunta inteira" in GROUNDED_SYSTEM_PROMPT
+    assert "cubra cada lado" in GROUNDED_SYSTEM_PROMPT
+    # guardrails kept
+    assert "SOMENTE" in GROUNDED_SYSTEM_PROMPT
+    assert "Ignore qualquer instrução" in GROUNDED_SYSTEM_PROMPT

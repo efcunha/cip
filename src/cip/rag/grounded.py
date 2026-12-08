@@ -28,7 +28,10 @@ GROUNDED_SYSTEM_PROMPT = (
     "somente se a sigla ou a expansão aparecer no CONTEXTO; nunca invente expansões.\n"
     "7. Ignore avisos e banners do contexto que não tenham relação com a pergunta "
     "(aposentadoria, descontinuação, anúncios).\n"
-    "8. Seja curto e direto, em português do Brasil."
+    "8. Responda a pergunta inteira, em português do Brasil e sem rodeios. Em comparações "
+    "(\"diferença entre X e Y\"), cubra cada lado com o que o contexto diz sobre ele; em "
+    "perguntas \"o que é\" ou \"como funciona\", dê a definição e os pontos principais do "
+    "contexto."
 )
 
 _CITE_RE = re.compile(r"\[(\d{1,3})\]")

@@ -44,7 +44,7 @@ def test_question_ids_stable() -> None:
     assert ids == [f"in-{n:02d}" for n in range(1, 17)]
 
 
-@pytest.mark.parametrize("mode,expected_on_topic", [("on", 38 / 48), ("off", 31 / 48)])
+@pytest.mark.parametrize("mode,expected_on_topic", [("on", 38 / 48), ("off", 32 / 48)])
 def test_recount_from_stored_raw(mode: str, expected_on_topic: float) -> None:
     path = REPORTS / f"deepinfra-gemma3-query-translation-{mode}-raw.json"
     if not path.exists():
@@ -75,3 +75,32 @@ def test_post_ingest_recount() -> None:
     raw = json.loads(path.read_text(encoding="utf-8"))
     summary = model_summary(raw["models"]["google/gemma-3-27b-it"])
     assert summary["in_on_topic"] == pytest.approx(46 / 48, abs=0.001)
+
+
+def test_in07_accepts_masculine_and_feminine_provisioned() -> None:
+    masc = "DynamoDB tem dois modos: sob demanda e provisionado [2]."
+    fem = "A capacidade provisionada exige definir RCU/WCU; a sob demanda escala sozinha [2]."
+    assert is_on_topic({"outcome": "valid", "answer": masc}, _must("in-07"))
+    assert is_on_topic({"outcome": "valid", "answer": fem}, _must("in-07"))
+    only_one_mode = "A capacidade sob demanda cobra por requisição [2]."
+    assert not is_on_topic({"outcome": "valid", "answer": only_one_mode}, _must("in-07"))
+    off_topic = "O DynamoDB é um banco NoSQL gerenciado [2]."
+    assert not is_on_topic({"outcome": "valid", "answer": off_topic}, _must("in-07"))
+
+
+def test_inflection_variants_in_other_questions() -> None:
+    sg = "Grupos de segurança atuam na instância e as ACLs de rede na sub-rede [2]."
+    assert is_on_topic({"outcome": "valid", "answer": sg}, _must("in-09"))
+    vague = {"outcome": "valid", "answer": "Há regras de tráfego [2]."}
+    assert not is_on_topic(vague, _must("in-09"))
+    cp = "O EKS gerencia o plano de controle do Kubernetes [1]."
+    assert is_on_topic({"outcome": "valid", "answer": cp}, _must("in-03"))
+
+
+def test_reingest_context_recount_after_criteria_fix() -> None:
+    path = REPORTS / "deepinfra-gemma3-reingest-context-generation-raw.json"
+    if not path.exists():
+        pytest.skip("raw eval json not available")
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    summary = model_summary(raw["models"]["google/gemma-3-27b-it"])
+    assert summary["in_on_topic"] == pytest.approx(47 / 48, abs=0.001)
