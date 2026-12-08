@@ -180,6 +180,8 @@ async def consult(
             min_score=req.min_score,
             force_extractive=fast_path,
             translate_timeout_s=settings.consult_translation_timeout_s if fast_path else None,
+            relevance_gate=fast_path and settings.consult_relevance_gate,
+            relevance_budget_s=settings.consult_relevance_timeout_s,
         )
     except Exception as exc:  # noqa: BLE001
         log.exception("consult_engine_error", question=req.question[:80])

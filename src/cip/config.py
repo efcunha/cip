@@ -51,6 +51,10 @@ class Settings(BaseSettings):
     consult_use_llm: bool = False
     # Cap on the PT-BR -> EN query translation inside /consult (extractive mode only).
     consult_translation_timeout_s: float = 2.0
+    # LLM yes/no relevance gate after retrieval (extractive mode only). The timeout is the
+    # TOTAL budget shared with the query translation; on error/timeout the gate is skipped.
+    consult_relevance_gate: bool = True
+    consult_relevance_timeout_s: float = 4.0
     # OpenAI-compatible providers (openai, local, minimax, deepseek) — credenciais + base URL.
     # Para MiniMax M3 o DSH canônico é MINIMAX_API_KEY — também aceito.
     llm_api_key: str = ""               # override de LLM_API_KEY

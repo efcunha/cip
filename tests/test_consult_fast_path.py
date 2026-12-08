@@ -155,7 +155,12 @@ def _client(monkeypatch: pytest.MonkeyPatch, use_llm: bool) -> tuple[TestClient,
     monkeypatch.setattr("cip.rag.engine.get_engine", lambda: spy)
     monkeypatch.setattr(
         "cip.config.get_settings",
-        lambda: SimpleNamespace(consult_use_llm=use_llm, consult_translation_timeout_s=2.0),
+        lambda: SimpleNamespace(
+            consult_use_llm=use_llm,
+            consult_translation_timeout_s=2.0,
+            consult_relevance_gate=True,
+            consult_relevance_timeout_s=4.0,
+        ),
     )
     app = FastAPI()
     app.include_router(consult_mod.router)
