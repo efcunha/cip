@@ -46,6 +46,11 @@ class Settings(BaseSettings):
     query_translation_enabled: bool = True
     query_translation_timeout_s: float = 5.0
     query_translation_cache_ttl_s: float = 86400.0
+    # /consult (consumed by CloudPilot, 10 s client timeout): default is retrieval +
+    # deterministic extractive synthesis. CONSULT_USE_LLM=true restores the LLM answer.
+    consult_use_llm: bool = False
+    # Cap on the PT-BR -> EN query translation inside /consult (extractive mode only).
+    consult_translation_timeout_s: float = 2.0
     # OpenAI-compatible providers (openai, local, minimax, deepseek) — credenciais + base URL.
     # Para MiniMax M3 o DSH canônico é MINIMAX_API_KEY — também aceito.
     llm_api_key: str = ""               # override de LLM_API_KEY

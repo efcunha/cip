@@ -153,7 +153,10 @@ class RagEngine:
         top_k: int | None = None,
         min_score: float | None = None,
         force_extractive: bool = False,
+        translate_timeout_s: float | None = None,
     ) -> RagResult:
+        """RAG completo. ``force_extractive`` pula a geração LLM (retrieval + síntese
+        determinística); ``translate_timeout_s`` limita só a tradução da query nesse modo."""
         if self._settings.llm_provider == "local" and not force_extractive:
             final: RagResult | None = None
             async for kind, payload in self.query_stream(
@@ -175,8 +178,11 @@ class RagEngine:
         # Cache check (Round 15) — tenant_id/include_global entram na chave.
         cache_key = None
         if self._cache_enabled and self._cache is not None:
+            # Resposta extrativa forçada (ex.: /consult) não compartilha entrada
+            # com a resposta gerada por LLM da mesma pergunta.
             cache_key = QueryResultCache.make_key(
-                question, cloud, service, category, tenant_id, include_global
+                question, cloud, service, category, tenant_id, include_global,
+                variant="extractive" if force_extractive else "",
             )
             cached = self._cache.get(cache_key)
             if cached is not None:
@@ -200,6 +206,7 @@ class RagEngine:
                 top_k=effective_top_k,
                 min_score=effective_min_score,
                 cache_key=cache_key,
+                translate_timeout_s=translate_timeout_s,
             )
 
         filters = self._build_filters(cloud, service, category)
@@ -285,6 +292,7 @@ class RagEngine:
         include_global: bool = True,
         top_k: int | None = None,
         min_score: float | None = None,
+        translate_timeout_s: float | None = None,
     ) -> RagResult:
         """Pipeline extrativo local: retrieval puro + síntese determinística (sem LLM).
 
@@ -303,7 +311,11 @@ class RagEngine:
         retriever = self._index.as_retriever(
             similarity_top_k=effective_top_k, filters=filters
         )
-        nodes = await retriever.aretrieve(question)
+        # Embedding is English-only: translate the query for retrieval (no-op for extractive/stub).
+        retrieval_query = await self._maybe_translate(
+            question, tenant_id, include_global, timeout_s=translate_timeout_s
+        )
+        nodes = await retriever.aretrieve(retrieval_query)
         nodes = [
             n for n in nodes if (n.score or 0) >= effective_min_score
         ]
@@ -386,7 +398,11 @@ class RagEngine:
         return LlamaSettings.llm
 
     async def _maybe_translate(
-        self, question: str, tenant_id: str | None, include_global: bool
+        self,
+        question: str,
+        tenant_id: str | None,
+        include_global: bool,
+        timeout_s: float | None = None,
     ) -> str:
         """Pergunta em ingles so para o retrieval; original em falha/skip."""
         s = self._settings
@@ -405,7 +421,11 @@ class RagEngine:
         return await translate_query(
             question,
             self._get_llm(),
-            timeout_s=float(getattr(s, "query_translation_timeout_s", 5.0)),
+            timeout_s=(
+                float(getattr(s, "query_translation_timeout_s", 5.0))
+                if timeout_s is None
+                else timeout_s
+            ),
             tenant_id=tenant_id,
             include_global=include_global,
             cache=get_translation_cache(

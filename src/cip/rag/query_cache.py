@@ -77,21 +77,26 @@ class QueryResultCache:
         category: str | None = None,
         tenant_id: str | None = None,
         include_global: bool = True,
+        variant: str = "",
     ) -> str:
         """Gera chave determinística baseada nos parâmetros da query.
 
         ``tenant_id`` e ``include_global`` fazem parte da chave para que dois
         tenants NUNCA compartilhem a mesma entrada de cache (isolamento).
         """
+        fields: dict[str, Any] = {
+            "q": question.strip().lower(),
+            "c": cloud or "",
+            "s": service or "",
+            "cat": category or "",
+            "t": tenant_id or "",
+            "g": bool(include_global),
+        }
+        if variant:
+            # Only added when set: existing keys stay unchanged.
+            fields["v"] = variant
         payload = json.dumps(
-            {
-                "q": question.strip().lower(),
-                "c": cloud or "",
-                "s": service or "",
-                "cat": category or "",
-                "t": tenant_id or "",
-                "g": bool(include_global),
-            },
+            fields,
             sort_keys=True,
             ensure_ascii=False,
         )
