@@ -55,6 +55,10 @@ class Settings(BaseSettings):
     # TOTAL budget shared with the query translation; on error/timeout the gate is skipped.
     consult_relevance_gate: bool = True
     consult_relevance_timeout_s: float = 4.0
+    # When the gate verdict is unavailable (timeout/error/unparseable), refuse unless the top-1
+    # retrieval score is >= this value. Calibrated on the measured distribution: in-RAG top-1
+    # >= 0.70 with translation, out-of-RAG max 0.697.
+    consult_gate_fallback_min_score: float = 0.70
     # OpenAI-compatible providers (openai, local, minimax, deepseek) — credenciais + base URL.
     # Para MiniMax M3 o DSH canônico é MINIMAX_API_KEY — também aceito.
     llm_api_key: str = ""               # override de LLM_API_KEY

@@ -5,8 +5,8 @@ from in-corpus ones (0.70-0.82). After the min_score gate, a minimal yes/no LLM
 call asks whether the numbered CONTEXT answers the QUESTION. The answer text
 itself stays extractive.
 
-Fail-open: error, timeout or unparseable output returns ``None`` and the caller
-keeps the min_score-only behavior.
+Error, timeout or unparseable output returns ``None``; the engine then applies the
+score-aware fallback (refuse below consult_gate_fallback_min_score, answer above).
 """
 
 from __future__ import annotations

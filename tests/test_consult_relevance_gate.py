@@ -146,6 +146,44 @@ async def test_gate_failure_falls_back_to_score_gate(llm: _FakeLLM) -> None:
     assert eng._cache.size() == 0
 
 
+@pytest.mark.parametrize(
+    "llm",
+    [_FakeLLM(delay=1.0), _FakeLLM(error=True), _FakeLLM(verdict="talvez")],
+    ids=["timeout", "error", "unparseable"],
+)
+async def test_gate_failure_low_score_refuses(llm: _FakeLLM) -> None:
+    eng = _engine([_node(1, 0.60)], llm, cache=True, consult_relevance_timeout_s=0.3)
+    res = await _consult(eng, relevance_budget_s=0.3)
+    assert res.has_grounding is False and res.sources == []
+    assert res.refusal_reason == "relevance_unverified"
+    assert res.answer == NO_GROUNDING_ANSWER
+    assert eng._cache.size() == 0
+
+
+async def test_gate_failure_score_floor_is_inclusive_and_overridable() -> None:
+    res = await _consult(
+        _engine([_node(1, 0.70)], _FakeLLM(error=True)), relevance_budget_s=0.3
+    )
+    assert res.has_grounding
+    low = _engine(
+        [_node(1, 0.60)], _FakeLLM(error=True), consult_gate_fallback_min_score=0.55
+    )
+    assert (await _consult(low, relevance_budget_s=0.3)).has_grounding
+    high = _engine(
+        [_node(1, 0.80)], _FakeLLM(error=True), consult_gate_fallback_min_score=0.85
+    )
+    res = await _consult(high, relevance_budget_s=0.3)
+    assert res.refusal_reason == "relevance_unverified"
+
+
+async def test_exhausted_budget_low_score_refuses() -> None:
+    eng = _engine([_node(1, 0.60)], _FakeLLM("SIM"))
+    res = await eng.query(
+        "how does s3 work", force_extractive=True, relevance_gate=True, relevance_budget_s=0.0
+    )
+    assert res.refusal_reason == "relevance_unverified"
+
+
 async def test_min_score_still_refuses_without_calling_gate() -> None:
     llm = _FakeLLM("SIM")
     res = await _consult(_engine([_node(1, 0.2)], llm))
@@ -322,4 +360,5 @@ def test_settings_defaults() -> None:
     s = Settings(_env_file=None)
     assert s.consult_relevance_gate is True
     assert s.consult_relevance_timeout_s == 4.0
+    assert s.consult_gate_fallback_min_score == 0.70
     assert s.consult_use_llm is False

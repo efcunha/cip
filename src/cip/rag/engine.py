@@ -341,16 +341,33 @@ class RagEngine:
 
         gate_fallback = False
         declined = False
+        unverified = False
         if nodes and relevance_gate and self._settings.llm_provider not in ("extractive", "stub"):
             verdict = await self._relevance_verdict(
                 question, nodes, budget, started, loop.time
             )
             if verdict is None:
                 gate_fallback = True
+                top_score = max((n.score or 0.0) for n in nodes)
+                floor = float(getattr(self._settings, "consult_gate_fallback_min_score", 0.70))
+                unverified = top_score < floor
+                log.warning(
+                    "consult_relevance_gate_unverified_fallback",
+                    score_bucket=f"{int(top_score * 20) / 20:.2f}",
+                    floor=floor,
+                    action="refuse" if unverified else "answer",
+                )
             else:
                 declined = not verdict
 
-        if declined:
+        if unverified:
+            result = RagResult(
+                answer=NO_GROUNDING_ANSWER,
+                sources=[],
+                has_grounding=False,
+                refusal_reason="relevance_unverified",
+            )
+        elif declined:
             log.info("consult_relevance_gate_declined", question=question[:120])
             result = RagResult(
                 answer=NO_GROUNDING_ANSWER,
