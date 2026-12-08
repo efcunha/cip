@@ -131,18 +131,17 @@ O número de respostas não recusadas subiu de 54 para 64 porque 2 perguntas amb
 - `make eval-strict` e `make homolog-real` não rodaram, pois exigem Postgres vivo no ambiente local. O substituto é o eval DeepInfra acima. **O gate de prompt do `AGENTS.md` (eval-strict, homolog-real e atualização da Prompt Library no AFFiNE) não foi cumprido.** Os guardrails com k=4 + regra 8 também não foram reavaliados.
 
 ## 6. Status do AFFiNE
-
-Nenhum documento foi editado. Pendentes de atualização, conforme a seção 5.4 do `AGENTS.md`:
-
-| Documento | `docId` | O que atualizar |
+MCP `affine` com escrita habilitada (perfil `full`). Documentos atualizados por append, com `expectedRevision`, sem `replace_doc_with_markdown`, sem apagar nada e sem segredos. Nenhum arquivo em `docs/` foi tocado.
+| Documento | `docId` | O que foi acrescentado |
 |---|---|---|
-| CIP — Prompt de Sistema | `juhgQ9axiy` | regra 8 nova, literal, em bloco `text` |
+| CIP — Prompt de Sistema | `juhgQ9axiy` | seção da regra 8 do prompt grounded, literal, em bloco `text`, com a regra antiga e a medição |
 | CIP — Guia de Uso e Roteamento dos Prompts | `bbZmZNVuy5` | nota de que o grounded não pede mais brevidade |
-| CIP — Homologação e Quality Gate | `NFyD4OKZZw` | critério `must_mention` com stems PT-BR e novos números (47/48 e 48/48) |
-| CIP — Deploy e Release | `MjGju2GCd5` | imagem pgvector e tag `5db75df` |
-| CIP — Production Runbook | `Q8QeUbbn4g` | incidente pgvector e rollback |
-| CIP — Histórico de Rounds | `iZj4DFfnlQ` | nova linha |
-
+| CIP — Homologação e Quality Gate | `NFyD4OKZZw` | critério `must_mention` PT-BR, números de on-topic, profundidade, A/B, gate de prompt não executado |
+| CIP — Deploy e Release | `MjGju2GCd5` | imagem pgvector e `cip-api:5db75df` (env inalterado) |
+| CIP — Production Runbook | `Q8QeUbbn4g` | incidente pgvector, correção e rollback |
+| CIP — Histórico de Rounds | `iZj4DFfnlQ` | novo item em "Depois dos rounds" |
+| CIP — Handoff: Estado Atual e Pendências | `9o1livS9Jn` | seção com os pontos em aberto |
+Não aplicável: ADRs (sem decisão arquitetural nova) e Roadmap. O PR ainda não está mesclado; os textos dizem "PR aberto, não mesclado".
 ## 7. Pontos em aberto (decisão do usuário)
 
 1. **Merge do novo PR** desta branch (`feat/cip-eval-depth-latency`). A branch não foi enviada ao remoto e o PR não foi aberto. Para a decisão: o gate de prompt do `AGENTS.md` não foi cumprido (seção 5).
