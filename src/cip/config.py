@@ -46,6 +46,21 @@ class Settings(BaseSettings):
     query_translation_enabled: bool = True
     query_translation_timeout_s: float = 5.0
     query_translation_cache_ttl_s: float = 86400.0
+    # /consult (consumed by CloudPilot, 10 s client timeout): default is retrieval +
+    # deterministic extractive synthesis. CONSULT_USE_LLM=true restores the LLM answer.
+    consult_use_llm: bool = False
+    # Cap on the PT-BR -> EN query translation inside /consult (extractive mode only).
+    consult_translation_timeout_s: float = 2.0
+    # LLM yes/no relevance gate after retrieval (extractive mode only). The timeout is the
+    # gate's OWN window, counted after retrieval; it never shortens the translation
+    # (consult_translation_timeout_s). Worst case ~2 s translation + retrieval + 4 s gate < 8 s.
+    # On error/timeout the gate is skipped (score-aware fallback below).
+    consult_relevance_gate: bool = True
+    consult_relevance_timeout_s: float = 4.0
+    # When the gate verdict is unavailable (timeout/error/unparseable), refuse unless the top-1
+    # retrieval score is >= this value. Calibrated on the measured distribution: in-RAG top-1
+    # >= 0.70 with translation, out-of-RAG max 0.697.
+    consult_gate_fallback_min_score: float = 0.70
     # OpenAI-compatible providers (openai, local, minimax, deepseek) — credenciais + base URL.
     # Para MiniMax M3 o DSH canônico é MINIMAX_API_KEY — também aceito.
     llm_api_key: str = ""               # override de LLM_API_KEY

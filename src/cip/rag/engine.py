@@ -153,7 +153,15 @@ class RagEngine:
         top_k: int | None = None,
         min_score: float | None = None,
         force_extractive: bool = False,
+        translate_timeout_s: float | None = None,
+        relevance_gate: bool = False,
+        relevance_budget_s: float | None = None,
     ) -> RagResult:
+        """RAG completo. ``force_extractive`` pula a geração LLM (retrieval + síntese
+        determinística); ``translate_timeout_s`` limita só a tradução da query nesse modo.
+        ``relevance_gate`` liga a checagem SIM/NAO do LLM após o retrieval (só no modo
+        extrativo); ``relevance_budget_s`` e a janela so do gate (conta apos o retrieval e nao
+        encurta a traducao, que tem o proprio ``translate_timeout_s``)."""
         if self._settings.llm_provider == "local" and not force_extractive:
             final: RagResult | None = None
             async for kind, payload in self.query_stream(
@@ -175,8 +183,15 @@ class RagEngine:
         # Cache check (Round 15) — tenant_id/include_global entram na chave.
         cache_key = None
         if self._cache_enabled and self._cache is not None:
+            # Resposta extrativa forçada (ex.: /consult) não compartilha entrada
+            # com a resposta gerada por LLM da mesma pergunta.
             cache_key = QueryResultCache.make_key(
-                question, cloud, service, category, tenant_id, include_global
+                question, cloud, service, category, tenant_id, include_global,
+                variant=(
+                    ("extractive+gate" if relevance_gate else "extractive")
+                    if force_extractive
+                    else ""
+                ),
             )
             cached = self._cache.get(cache_key)
             if cached is not None:
@@ -200,6 +215,9 @@ class RagEngine:
                 top_k=effective_top_k,
                 min_score=effective_min_score,
                 cache_key=cache_key,
+                translate_timeout_s=translate_timeout_s,
+                relevance_gate=relevance_gate,
+                relevance_budget_s=relevance_budget_s,
             )
 
         filters = self._build_filters(cloud, service, category)
@@ -285,6 +303,9 @@ class RagEngine:
         include_global: bool = True,
         top_k: int | None = None,
         min_score: float | None = None,
+        translate_timeout_s: float | None = None,
+        relevance_gate: bool = False,
+        relevance_budget_s: float | None = None,
     ) -> RagResult:
         """Pipeline extrativo local: retrieval puro + síntese determinística (sem LLM).
 
@@ -299,17 +320,59 @@ class RagEngine:
             self._settings.retrieval_min_score if min_score is None else min_score
         )
 
+        budget = None if relevance_budget_s is None else float(relevance_budget_s)
         filters = self._build_filters(cloud, service, category)
         retriever = self._index.as_retriever(
             similarity_top_k=effective_top_k, filters=filters
         )
-        nodes = await retriever.aretrieve(question)
+        # Embedding is English-only: translate the query for retrieval (no-op for extractive/stub).
+        # Translation keeps its own timeout; the gate window only starts after retrieval.
+        retrieval_query = await self._maybe_translate(
+            question, tenant_id, include_global, timeout_s=translate_timeout_s
+        )
+        nodes = await retriever.aretrieve(retrieval_query)
         nodes = [
             n for n in nodes if (n.score or 0) >= effective_min_score
         ]
         nodes = self._apply_tenant_scope(nodes, tenant_id, include_global)
 
-        if not nodes:
+        gate_fallback = False
+        declined = False
+        unverified = False
+        if nodes and relevance_gate and self._settings.llm_provider not in ("extractive", "stub"):
+            verdict = await self._relevance_verdict(
+                question, nodes, budget
+            )
+            if verdict is None:
+                gate_fallback = True
+                top_score = max((n.score or 0.0) for n in nodes)
+                floor = float(getattr(self._settings, "consult_gate_fallback_min_score", 0.70))
+                unverified = top_score < floor
+                log.warning(
+                    "consult_relevance_gate_unverified_fallback",
+                    score_bucket=f"{int(top_score * 20) / 20:.2f}",
+                    floor=floor,
+                    action="refuse" if unverified else "answer",
+                )
+            else:
+                declined = not verdict
+
+        if unverified:
+            result = RagResult(
+                answer=NO_GROUNDING_ANSWER,
+                sources=[],
+                has_grounding=False,
+                refusal_reason="relevance_unverified",
+            )
+        elif declined:
+            log.info("consult_relevance_gate_declined", question=question[:120])
+            result = RagResult(
+                answer=NO_GROUNDING_ANSWER,
+                sources=[],
+                has_grounding=False,
+                refusal_reason="model_declined",
+            )
+        elif not nodes:
             log.warning("no_grounding", question=question[:120])
             result = RagResult(
                 answer=(
@@ -345,11 +408,45 @@ class RagEngine:
             answer = synthesize_extractive(question, nodes)
             result = RagResult(answer=answer, sources=sources, has_grounding=True)
 
-        if self._cache_enabled and self._cache is not None and cache_key is not None:
+        # A skipped gate (error/timeout) is not cached: the next call retries it.
+        if (
+            self._cache_enabled
+            and self._cache is not None
+            and cache_key is not None
+            and not gate_fallback
+        ):
             self._cache.set(cache_key, asdict(result))
             log.debug("query_cache_set", key=cache_key[:8])
 
         return result
+
+    async def _relevance_verdict(
+        self,
+        question: str,
+        nodes: list[Any],
+        budget_s: float | None,
+    ) -> bool | None:
+        """True/False from the LLM relevance gate, None when skipped or failed.
+
+        ``budget_s`` is the gate's own window, counted from this call (after retrieval).
+        Translation has its own timeout and is never shortened by the gate budget.
+        """
+        from cip.rag.relevance_gate import check_relevance
+
+        s = self._settings
+        default_total = float(getattr(s, "consult_relevance_timeout_s", 4.0))
+        remaining = default_total if budget_s is None else budget_s
+        if remaining < 0.2:
+            log.warning("consult_relevance_gate_fallback", reason="budget_exhausted")
+            return None
+        top_k = max(1, int(getattr(s, "llm_context_top_k", 5)))
+        return await check_relevance(
+            question,
+            nodes[:top_k],
+            self._get_llm(),
+            timeout_s=remaining,
+            max_chars=int(getattr(s, "llm_context_chunk_chars", 1200)),
+        )
 
     # ── LLM local (Ollama): geração fundamentada com streaming real ────────
 
@@ -386,7 +483,11 @@ class RagEngine:
         return LlamaSettings.llm
 
     async def _maybe_translate(
-        self, question: str, tenant_id: str | None, include_global: bool
+        self,
+        question: str,
+        tenant_id: str | None,
+        include_global: bool,
+        timeout_s: float | None = None,
     ) -> str:
         """Pergunta em ingles so para o retrieval; original em falha/skip."""
         s = self._settings
@@ -405,7 +506,11 @@ class RagEngine:
         return await translate_query(
             question,
             self._get_llm(),
-            timeout_s=float(getattr(s, "query_translation_timeout_s", 5.0)),
+            timeout_s=(
+                float(getattr(s, "query_translation_timeout_s", 5.0))
+                if timeout_s is None
+                else timeout_s
+            ),
             tenant_id=tenant_id,
             include_global=include_global,
             cache=get_translation_cache(

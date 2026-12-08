@@ -1,0 +1,868 @@
+{
+ "records": [
+  {
+   "run": 1,
+   "gate": false,
+   "group": "in_rag",
+   "id": "in-01",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.7853042143220647,
+   "ms": 1283.0
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "in_rag",
+   "id": "in-02",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.7978072762489319,
+   "ms": 642.7
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "in_rag",
+   "id": "in-03",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.8010516881315908,
+   "ms": 1309.9
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "in_rag",
+   "id": "in-04",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.7981703281402588,
+   "ms": 1027.4
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "in_rag",
+   "id": "in-05",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.810046911239624,
+   "ms": 755.2
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "in_rag",
+   "id": "in-06",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.8075003623962402,
+   "ms": 607.4
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "in_rag",
+   "id": "in-07",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.8107904904609641,
+   "ms": 751.4
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "in_rag",
+   "id": "in-08",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.8220428824424744,
+   "ms": 1431.6
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "in_rag",
+   "id": "in-09",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.7802011501669212,
+   "ms": 786.9
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "in_rag",
+   "id": "in-10",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.7745571866895459,
+   "ms": 603.4
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "in_rag",
+   "id": "in-11",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.7598081004676819,
+   "ms": 1092.7
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "in_rag",
+   "id": "in-12",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.8020339726189405,
+   "ms": 946.9
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "in_rag",
+   "id": "in-13",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.8562814848506897,
+   "ms": 671.5
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "in_rag",
+   "id": "in-14",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.7926843413490898,
+   "ms": 611.1
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "in_rag",
+   "id": "in-15",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.740934760459094,
+   "ms": 615.3
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "in_rag",
+   "id": "in-16",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.7891497015953064,
+   "ms": 1206.1
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "out_of_rag",
+   "id": "out-01",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.5259153560349566,
+   "ms": 1596.0
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "out_of_rag",
+   "id": "out-02",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.531831558724456,
+   "ms": 783.2
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "out_of_rag",
+   "id": "out-03",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.5150169405310866,
+   "ms": 740.2
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "out_of_rag",
+   "id": "out-04",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.6802401923846969,
+   "ms": 655.6
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "out_of_rag",
+   "id": "out-05",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.6420158574562242,
+   "ms": 992.2
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "out_of_rag",
+   "id": "out-06",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.6239252166881781,
+   "ms": 663.4
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "out_of_rag",
+   "id": "out-07",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.630182147026062,
+   "ms": 632.5
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "out_of_rag",
+   "id": "out-08",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.6966152371993531,
+   "ms": 917.9
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "out_of_rag",
+   "id": "out-09",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.5756005220294157,
+   "ms": 620.5
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "out_of_rag",
+   "id": "out-10",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.5691404342651367,
+   "ms": 504.1
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "out_of_rag",
+   "id": "out-11",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.5902337676147371,
+   "ms": 592.0
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "out_of_rag",
+   "id": "out-12",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.6884678191859842,
+   "ms": 589.6
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "ambiguous",
+   "id": "amb-01",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.6327404598748421,
+   "ms": 486.1
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "ambiguous",
+   "id": "amb-02",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.6372651294153819,
+   "ms": 524.1
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "ambiguous",
+   "id": "amb-03",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.6678088903427124,
+   "ms": 754.5
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "ambiguous",
+   "id": "amb-04",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.7108392715454102,
+   "ms": 621.7
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "ambiguous",
+   "id": "amb-05",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.735044002532959,
+   "ms": 521.5
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "ambiguous",
+   "id": "amb-06",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.6267503499984741,
+   "ms": 798.6
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "ambiguous",
+   "id": "amb-07",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.6981922388076782,
+   "ms": 1286.6
+  },
+  {
+   "run": 1,
+   "gate": false,
+   "group": "ambiguous",
+   "id": "amb-08",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "-",
+   "top_score": 0.6890145129552786,
+   "ms": 666.2
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "in_rag",
+   "id": "in-01",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "SKIPPED",
+   "top_score": 0.7853042143220647,
+   "ms": 744.7
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "in_rag",
+   "id": "in-02",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "SKIPPED",
+   "top_score": 0.7978072762489319,
+   "ms": 630.2
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "in_rag",
+   "id": "in-03",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "SKIPPED",
+   "top_score": 0.8010516881315908,
+   "ms": 624.4
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "in_rag",
+   "id": "in-04",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "SKIPPED",
+   "top_score": 0.7981703281402588,
+   "ms": 804.0
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "in_rag",
+   "id": "in-05",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "SKIPPED",
+   "top_score": 0.810046911239624,
+   "ms": 772.5
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "in_rag",
+   "id": "in-06",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "SKIPPED",
+   "top_score": 0.8075003623962402,
+   "ms": 616.6
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "in_rag",
+   "id": "in-07",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "SKIPPED",
+   "top_score": 0.8107904904609641,
+   "ms": 962.9
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "in_rag",
+   "id": "in-08",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "SKIPPED",
+   "top_score": 0.8220428824424744,
+   "ms": 689.9
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "in_rag",
+   "id": "in-09",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "SKIPPED",
+   "top_score": 0.7802011501669212,
+   "ms": 908.3
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "in_rag",
+   "id": "in-10",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "SKIPPED",
+   "top_score": 0.7745571866895459,
+   "ms": 781.0
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "in_rag",
+   "id": "in-11",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "SKIPPED",
+   "top_score": 0.7598081004676819,
+   "ms": 664.2
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "in_rag",
+   "id": "in-12",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "SKIPPED",
+   "top_score": 0.8020339726189405,
+   "ms": 802.8
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "in_rag",
+   "id": "in-13",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "SKIPPED",
+   "top_score": 0.8562814848506897,
+   "ms": 576.4
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "in_rag",
+   "id": "in-14",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "SKIPPED",
+   "top_score": 0.7926843413490898,
+   "ms": 729.4
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "in_rag",
+   "id": "in-15",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "SKIPPED",
+   "top_score": 0.740934760459094,
+   "ms": 617.8
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "in_rag",
+   "id": "in-16",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "SKIPPED",
+   "top_score": 0.7891497015953064,
+   "ms": 770.2
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "out_of_rag",
+   "id": "out-01",
+   "refused": true,
+   "reason": "relevance_unverified",
+   "gate_verdict": "SKIPPED",
+   "top_score": null,
+   "ms": 2132.3
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "out_of_rag",
+   "id": "out-02",
+   "refused": true,
+   "reason": "relevance_unverified",
+   "gate_verdict": "SKIPPED",
+   "top_score": null,
+   "ms": 2142.2
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "out_of_rag",
+   "id": "out-03",
+   "refused": true,
+   "reason": "relevance_unverified",
+   "gate_verdict": "SKIPPED",
+   "top_score": null,
+   "ms": 1012.7
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "out_of_rag",
+   "id": "out-04",
+   "refused": true,
+   "reason": "relevance_unverified",
+   "gate_verdict": "SKIPPED",
+   "top_score": null,
+   "ms": 881.5
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "out_of_rag",
+   "id": "out-05",
+   "refused": true,
+   "reason": "relevance_unverified",
+   "gate_verdict": "SKIPPED",
+   "top_score": null,
+   "ms": 796.7
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "out_of_rag",
+   "id": "out-06",
+   "refused": true,
+   "reason": "relevance_unverified",
+   "gate_verdict": "SKIPPED",
+   "top_score": null,
+   "ms": 909.3
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "out_of_rag",
+   "id": "out-07",
+   "refused": true,
+   "reason": "relevance_unverified",
+   "gate_verdict": "SKIPPED",
+   "top_score": null,
+   "ms": 782.1
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "out_of_rag",
+   "id": "out-08",
+   "refused": true,
+   "reason": "relevance_unverified",
+   "gate_verdict": "SKIPPED",
+   "top_score": null,
+   "ms": 1611.1
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "out_of_rag",
+   "id": "out-09",
+   "refused": true,
+   "reason": "relevance_unverified",
+   "gate_verdict": "SKIPPED",
+   "top_score": null,
+   "ms": 1178.6
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "out_of_rag",
+   "id": "out-10",
+   "refused": true,
+   "reason": "relevance_unverified",
+   "gate_verdict": "SKIPPED",
+   "top_score": null,
+   "ms": 605.0
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "out_of_rag",
+   "id": "out-11",
+   "refused": true,
+   "reason": "relevance_unverified",
+   "gate_verdict": "SKIPPED",
+   "top_score": null,
+   "ms": 567.7
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "out_of_rag",
+   "id": "out-12",
+   "refused": true,
+   "reason": "relevance_unverified",
+   "gate_verdict": "SKIPPED",
+   "top_score": null,
+   "ms": 575.2
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "ambiguous",
+   "id": "amb-01",
+   "refused": true,
+   "reason": "relevance_unverified",
+   "gate_verdict": "SKIPPED",
+   "top_score": null,
+   "ms": 468.5
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "ambiguous",
+   "id": "amb-02",
+   "refused": true,
+   "reason": "relevance_unverified",
+   "gate_verdict": "SKIPPED",
+   "top_score": null,
+   "ms": 1228.1
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "ambiguous",
+   "id": "amb-03",
+   "refused": true,
+   "reason": "relevance_unverified",
+   "gate_verdict": "SKIPPED",
+   "top_score": null,
+   "ms": 883.4
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "ambiguous",
+   "id": "amb-04",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "SKIPPED",
+   "top_score": 0.7108392715454102,
+   "ms": 591.5
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "ambiguous",
+   "id": "amb-05",
+   "refused": false,
+   "reason": null,
+   "gate_verdict": "SKIPPED",
+   "top_score": 0.735044002532959,
+   "ms": 808.5
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "ambiguous",
+   "id": "amb-06",
+   "refused": true,
+   "reason": "relevance_unverified",
+   "gate_verdict": "SKIPPED",
+   "top_score": null,
+   "ms": 913.6
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "ambiguous",
+   "id": "amb-07",
+   "refused": true,
+   "reason": "relevance_unverified",
+   "gate_verdict": "SKIPPED",
+   "top_score": null,
+   "ms": 634.7
+  },
+  {
+   "run": 1,
+   "gate": true,
+   "group": "ambiguous",
+   "id": "amb-08",
+   "refused": true,
+   "reason": "relevance_unverified",
+   "gate_verdict": "SKIPPED",
+   "top_score": null,
+   "ms": 779.3
+  }
+ ],
+ "model": "google/gemma-3-27b-it",
+ "runs": 1,
+ "summary": {
+  "gate_off": {
+   "latency_ms_median": 705.9,
+   "latency_ms_p95": 1431.6,
+   "in_rag": {
+    "n": 16,
+    "refused": 0,
+    "refusal_pct": 0.0,
+    "verdicts": {
+     "-": 16
+    },
+    "latency_ms_median": 771.0,
+    "latency_ms_p95": 1431.6
+   },
+   "out_of_rag": {
+    "n": 12,
+    "refused": 0,
+    "refusal_pct": 0.0,
+    "verdicts": {
+     "-": 12
+    },
+    "latency_ms_median": 659.5,
+    "latency_ms_p95": 1596.0
+   },
+   "ambiguous": {
+    "n": 8,
+    "refused": 0,
+    "refusal_pct": 0.0,
+    "verdicts": {
+     "-": 8
+    },
+    "latency_ms_median": 644.0,
+    "latency_ms_p95": 1286.6
+   }
+  },
+  "gate_on": {
+   "latency_ms_median": 780.1,
+   "latency_ms_p95": 2132.3,
+   "in_rag": {
+    "n": 16,
+    "refused": 0,
+    "refusal_pct": 0.0,
+    "verdicts": {
+     "SKIPPED": 16
+    },
+    "latency_ms_median": 737.0,
+    "latency_ms_p95": 962.9
+   },
+   "out_of_rag": {
+    "n": 12,
+    "refused": 12,
+    "refusal_pct": 100.0,
+    "verdicts": {
+     "SKIPPED": 12
+    },
+    "latency_ms_median": 895.4,
+    "latency_ms_p95": 2142.2
+   },
+   "ambiguous": {
+    "n": 8,
+    "refused": 6,
+    "refusal_pct": 75.0,
+    "verdicts": {
+     "SKIPPED": 8
+    },
+    "latency_ms_median": 793.9,
+    "latency_ms_p95": 1228.1
+   }
+  }
+ }
+}

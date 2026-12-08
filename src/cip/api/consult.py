@@ -159,11 +159,16 @@ async def consult(
     Usado pelo cloudpilot e por outros clientes HTTP que querem consumir
     o CIP sem acoplamento in-process.
     """
+    from cip.config import get_settings
     from cip.rag.engine import get_engine
 
     t0 = time.perf_counter()
     try:
         engine = get_engine()
+        settings = get_settings()
+        # Fast path (default): retrieval + extractive synthesis, no LLM generation.
+        # CONSULT_USE_LLM=true restores the LLM-written answer.
+        fast_path = not settings.consult_use_llm
         result = await engine.query(
             req.question,
             cloud=req.cloud,
@@ -173,6 +178,10 @@ async def consult(
             include_global=req.include_global,
             top_k=req.top_k,
             min_score=req.min_score,
+            force_extractive=fast_path,
+            translate_timeout_s=settings.consult_translation_timeout_s if fast_path else None,
+            relevance_gate=fast_path and settings.consult_relevance_gate,
+            relevance_budget_s=settings.consult_relevance_timeout_s,
         )
     except Exception as exc:  # noqa: BLE001
         log.exception("consult_engine_error", question=req.question[:80])

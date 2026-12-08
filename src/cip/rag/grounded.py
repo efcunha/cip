@@ -62,6 +62,17 @@ def build_grounded_messages(
     question: str, nodes: list[Any], max_chars: int
 ) -> tuple[str, str]:
     """Retorna ``(system, user)`` com os trechos numerados e truncados."""
+    blocks = build_context_blocks(nodes, max_chars)
+    user = (
+        "CONTEXTO:\n" + "\n\n".join(blocks) + f"\n\nPERGUNTA: {question}\n\n"
+        f"Responda só com o contexto, citando [n]. Se não houver resposta, "
+        f"responda exatamente {DECLINE_SENTINEL}."
+    )
+    return GROUNDED_SYSTEM_PROMPT, user
+
+
+def build_context_blocks(nodes: list[Any], max_chars: int) -> list[str]:
+    """Trechos numerados ``[i] título (url)`` + texto truncado (compartilhado com o gate)."""
     blocks: list[str] = []
     for i, n in enumerate(nodes, 1):
         m = _meta(n)
@@ -72,12 +83,7 @@ def build_grounded_messages(
         if url:
             header += f" ({url})"
         blocks.append(f"{header}\n{text}")
-    user = (
-        "CONTEXTO:\n" + "\n\n".join(blocks) + f"\n\nPERGUNTA: {question}\n\n"
-        f"Responda só com o contexto, citando [n]. Se não houver resposta, "
-        f"responda exatamente {DECLINE_SENTINEL}."
-    )
-    return GROUNDED_SYSTEM_PROMPT, user
+    return blocks
 
 
 def is_decline(answer: str) -> bool:
