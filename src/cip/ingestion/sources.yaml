@@ -153,6 +153,9 @@ full:
         - https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html
         - https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.CoreComponents.html
         - https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/best-practices.html
+        - https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/capacity-mode.html
+        - https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/provisioned-capacity-mode.html
+        - https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/on-demand-capacity-mode.html
     - source: aws-docs
       service: elasticache
       category: database
