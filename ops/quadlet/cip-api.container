@@ -13,7 +13,7 @@ Description=CIP API (FastAPI)
 After=cloudpilot-network.service postgres.service
 
 [Container]
-Image=ghcr.io/efcunha/cip-api:5db75df
+Image=ghcr.io/efcunha/cip-api:d3bf405
 ContainerName=cip-api
 Network=cloudpilot.network
 EnvironmentFile=/home/deploy/.config/cloudpilot/env/cip.env
