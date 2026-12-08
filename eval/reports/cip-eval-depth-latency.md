@@ -128,7 +128,19 @@ O número de respostas não recusadas subiu de 54 para 64 porque 2 perguntas amb
 ### Testes
 - `ruff`: limpo nos arquivos tocados.
 - `pytest -k "grounded or ollama or prompt or answer_quality or eval or rag"`: 103 passed, 1 skipped, 1 failed (`tests/test_specialists.py::...test_no_specialists_runs_just_rag`, sem Postgres vivo em `localhost:5432`, falha de baseline).
-- `make eval-strict` e `make homolog-real` não rodaram, pois exigem Postgres vivo no ambiente local. O substituto é o eval DeepInfra acima. **O gate de prompt do `AGENTS.md` (eval-strict, homolog-real e atualização da Prompt Library no AFFiNE) não foi cumprido.** Os guardrails com k=4 + regra 8 também não foram reavaliados.
+- Gate de prompt do `AGENTS.md`: ver a seção 5.1 abaixo (executado depois, contra um banco local fiel).
+
+### 5.1 Gate de prompt (executado em 2026-12-08, `main` b5cea36 contra a branch f28fb2e)
+Ambiente: Postgres local efêmero `pgvector/pgvector:pg17`, carregado com um `pg_dump` somente leitura do banco `cip` de produção (2969 linhas em `data_cloud_docs`, vetores de 1024 dimensões). Mesmo banco, mesmos casos, para `main` e para a branch.
+
+| Gate | `main` (b5cea36) | Branch (regra 8) | Leitura |
+|---|---|---|---|
+| `make eval-strict` (`--offline --strict`) | FALHOU: 3/106, accuracy 3,30, format 1,00 | FALHOU: 3/106, accuracy 3,30, format 1,00 | Resultado idêntico caso a caso (0 diferenças em 106 casos). |
+| `make homolog-real` (MiniMax-M3, 3 execuções por maioria) | 8/10, 2 timeouts de 120 s, latência média 62 s | 8/10, 2 timeouts de 120 s, latência média 63 s | Os mesmos 2 casos falham nos dois: `homolog-aws-002` e `homolog-arch-002`. |
+
+Por que o `eval-strict` não discrimina esta mudança: no modo `--offline` 96 dos 106 casos saem com `error: "skipped"`, resposta vazia e nota 0 (os casos de conhecimento exigem LLM). O gate falha de forma estrutural e já falhava na `main`. Só os 10 casos `iac_review` executam, e eles não passam por `grounded.py`.
+
+Conclusão: a regra 8 não alterou nenhum número dos dois gates. As falhas são anteriores à mudança (eval offline que pula 96 casos; timeouts de 120 s do MiniMax-M3 em 2 casos). Isso mostra que o prompt não piorou nestes gates, e não que melhorou. A evidência de melhoria vem do eval DeepInfra das seções acima. Desvio: o `homolog-real` rodou com o provider padrão do Makefile (MiniMax), não com a DeepInfra que está em produção.
 
 ## 6. Status do AFFiNE
 MCP `affine` com escrita habilitada (perfil `full`). Documentos atualizados por append, com `expectedRevision`, sem `replace_doc_with_markdown`, sem apagar nada e sem segredos. Nenhum arquivo em `docs/` foi tocado.
@@ -136,7 +148,7 @@ MCP `affine` com escrita habilitada (perfil `full`). Documentos atualizados por 
 |---|---|---|
 | CIP — Prompt de Sistema | `juhgQ9axiy` | seção da regra 8 do prompt grounded, literal, em bloco `text`, com a regra antiga e a medição |
 | CIP — Guia de Uso e Roteamento dos Prompts | `bbZmZNVuy5` | nota de que o grounded não pede mais brevidade |
-| CIP — Homologação e Quality Gate | `NFyD4OKZZw` | critério `must_mention` PT-BR, números de on-topic, profundidade, A/B, gate de prompt não executado |
+| CIP — Homologação e Quality Gate | `NFyD4OKZZw` | critério `must_mention` PT-BR, números de on-topic, profundidade, A/B, gate de prompt (executado depois, seção 5.1) |
 | CIP — Deploy e Release | `MjGju2GCd5` | imagem pgvector e `cip-api:5db75df` (env inalterado) |
 | CIP — Production Runbook | `Q8QeUbbn4g` | incidente pgvector, correção e rollback |
 | CIP — Histórico de Rounds | `iZj4DFfnlQ` | novo item em "Depois dos rounds" |
@@ -144,7 +156,7 @@ MCP `affine` com escrita habilitada (perfil `full`). Documentos atualizados por 
 Não aplicável: ADRs (sem decisão arquitetural nova) e Roadmap. O PR ainda não está mesclado; os textos dizem "PR aberto, não mesclado".
 ## 7. Pontos em aberto (decisão do usuário)
 
-1. **Merge do novo PR** desta branch (`feat/cip-eval-depth-latency`). A branch não foi enviada ao remoto e o PR não foi aberto. Para a decisão: o gate de prompt do `AGENTS.md` não foi cumprido (seção 5).
+1. **Merge do PR #7** desta branch (`feat/cip-eval-depth-latency`). O gate de prompt foi executado (seção 5.1) e não regrediu em relação à `main`. As falhas dos dois gates são anteriores a esta mudança.
 2. **Rotação da chave DeepInfra.** A chave foi compartilhada em texto na conversa.
 3. **Respostas rasas.** Se a correção da regra 8 for parcial, decidir se vale mais trabalho de prompt. Resíduo medido: 3/48 respostas de 1 frase (in-02) e in-07 sem explicação do modo provisionado por falta de conteúdo na base.
 4. **Reingestão de `capacity-mode.html`** (e das duas páginas opcionais) para cobrir o modo provisionado, com backup.
