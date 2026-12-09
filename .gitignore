@@ -9,7 +9,12 @@ __pycache__/
 .qoder/
 .cursorrules/
 .Python
-.github/
+# .github/ holds local agent memories; only the CI workflow is source.
+# The pattern is '.github/*' (not '.github/'): git cannot re-include a path
+# whose parent directory is excluded.
+.github/*
+!.github/workflows/
+!.github/workflows/**
 .windsurf/
 .agents/
 .clinerules/
